@@ -1,0 +1,144 @@
+<div class="combate-container">
+  <div class="header">
+    <h2>Sistema de Combate</h2>
+    <div class="combate-controls" *ngIf="!combateAtivo">
+      <button 
+        class="btn btn-primary" 
+        (click)="iniciarCombate()"
+        [disabled]="personagensSelecionados.length === 0">
+        Iniciar Combate
+      </button>
+    </div>
+    <div class="combate-controls" *ngIf="combateAtivo">
+      <button class="btn btn-danger" (click)="finalizarCombate()">
+        Finalizar Combate
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!combateAtivo" class="pre-combate">
+    <h3>Selecionar Personagens</h3>
+    <div class="personagens-grid" *ngIf="!loading; else loadingTemplate">
+      <div 
+        class="personagem-card" 
+        *ngFor="let personagem of personagens"
+        [class.selected]="isPersonagemSelecionado(personagem)"
+        (click)="togglePersonagemSelecionado(personagem)">
+        
+        <div class="personagem-header">
+          <h4>{{ personagem.nome }}</h4>
+          <span class="classe">{{ personagem.classe }}</span>
+        </div>
+        
+        <div class="personagem-stats">
+          <div class="stat">
+            <label>CA</label>
+            <span>{{ personagem.ca }}</span>
+          </div>
+          <div class="stat">
+            <label>HP</label>
+            <span>{{ personagem.hpAtual }}/{{ personagem.hpMaximo }}</span>
+          </div>
+        </div>
+        
+        <div class="iniciativa-input">
+          <label>Iniciativa:</label>
+          <input 
+            type="number" 
+            [value]="personagem.iniciativa"
+            (change)="definirIniciativa(personagem, +$event.target.value)"
+            (click)="$event.stopPropagation()">
+        </div>
+      </div>
+    </div>
+    
+    <div class="selecionados" *ngIf="personagensSelecionados.length > 0">
+      <h4>Personagens Selecionados ({{ personagensSelecionados.length }})</h4>
+      <div class="selecionados-list">
+        <span 
+          class="selecionado-item" 
+          *ngFor="let personagem of personagensSelecionados">
+          {{ personagem.nome }} ({{ personagem.iniciativa }})
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="combateAtivo" class="combate-ativo">
+    <div class="combate-info">
+      <div class="info-item">
+        <label>Rodada:</label>
+        <span>{{ rodadaAtual }}</span>
+      </div>
+      <div class="info-item">
+        <label>Turno:</label>
+        <span>{{ turnoAtual + 1 }} de {{ personagensSelecionados.length }}</span>
+      </div>
+    </div>
+
+    <div class="personagem-atual" *ngIf="getPersonagemAtual() as personagemAtual">
+      <h3>{{ personagemAtual.nome }} - {{ personagemAtual.classe }}</h3>
+      <div class="personagem-stats">
+        <div class="stat">
+          <label>CA</label>
+          <input 
+            type="number" 
+            [value]="personagemAtual.ca"
+            (change)="atualizarCA(personagemAtual, +$event.target.value)">
+        </div>
+        <div class="stat">
+          <label>HP</label>
+          <input 
+            type="number" 
+            [value]="personagemAtual.hpAtual"
+            (change)="atualizarHP(personagemAtual, +$event.target.value)">
+          <span>/ {{ personagemAtual.hpMaximo }}</span>
+        </div>
+      </div>
+      
+      <div class="personagem-actions">
+        <button class="btn btn-success" (click)="avancarTurno()">
+          Finalizar Turno
+        </button>
+        <button class="btn btn-info" (click)="avancarRodada()">
+          Nova Rodada
+        </button>
+      </div>
+    </div>
+
+    <div class="ordem-iniciativa">
+      <h4>Ordem de Iniciativa</h4>
+      <div class="iniciativa-list">
+        <div 
+          class="iniciativa-item" 
+          *ngFor="let personagem of personagensSelecionados; let i = index"
+          [class.current]="i === turnoAtual">
+          <span class="posicao">{{ i + 1 }}</span>
+          <span class="nome">{{ personagem.nome }}</span>
+          <span class="iniciativa">{{ personagem.iniciativa }}</span>
+          <div class="actions">
+            <button 
+              class="btn btn-sm btn-secondary"
+              (click)="subirPersonagem(i)"
+              [disabled]="i === 0">
+              ↑
+            </button>
+            <button 
+              class="btn btn-sm btn-secondary"
+              (click)="descerPersonagem(i)"
+              [disabled]="i === personagensSelecionados.length - 1">
+              ↓
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Carregando personagens...</p>
+    </div>
+  </ng-template>
+</div>
