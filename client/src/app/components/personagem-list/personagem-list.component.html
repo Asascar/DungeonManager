@@ -1,0 +1,104 @@
+<div class="personagem-list-container">
+  <div class="header">
+    <h2>Gerenciar Personagens</h2>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      <i class="icon-plus"></i> Novo Personagem
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'all'"
+      (click)="activeTab = 'all'">
+      Todos ({{ personagens.length }})
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'pjs'"
+      (click)="activeTab = 'pjs'">
+      PJs ({{ pjs.length }})
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'pdms'"
+      (click)="activeTab = 'pdms'">
+      PDMs ({{ pdms.length }})
+    </button>
+  </div>
+
+  <div class="content" *ngIf="!loading; else loadingTemplate">
+    <div class="personagem-grid">
+      <div 
+        class="personagem-card" 
+        *ngFor="let personagem of getCurrentPersonagens()"
+        [class.inactive]="!personagem.status">
+        
+        <div class="personagem-header">
+          <h3>{{ personagem.nome }}</h3>
+          <span class="classe">{{ personagem.classe }}</span>
+          <span class="status" [class.active]="personagem.status">
+            {{ personagem.status ? 'Ativo' : 'Inativo' }}
+          </span>
+        </div>
+
+        <div class="personagem-stats">
+          <div class="stat">
+            <label>CA</label>
+            <span>{{ personagem.ca }}</span>
+          </div>
+          <div class="stat">
+            <label>HP</label>
+            <span>{{ personagem.hpAtual }}/{{ personagem.hpMaximo }}</span>
+          </div>
+          <div class="stat">
+            <label>Iniciativa</label>
+            <span>{{ personagem.iniciativa }}</span>
+          </div>
+        </div>
+
+        <div class="personagem-actions">
+          <button 
+            class="btn btn-sm btn-secondary"
+            (click)="toggleStatus(personagem)">
+            {{ personagem.status ? 'Desativar' : 'Ativar' }}
+          </button>
+          <button 
+            class="btn btn-sm btn-info"
+            (click)="editPersonagem(personagem)">
+            Editar
+          </button>
+          <button 
+            class="btn btn-sm btn-warning"
+            (click)="clonePersonagem(personagem.idPersonagem)">
+            Clonar
+          </button>
+          <button 
+            class="btn btn-sm btn-danger"
+            (click)="deletePersonagem(personagem.idPersonagem)">
+            Excluir
+          </button>
+        </div>
+
+        <div class="personagem-condicoes" *ngIf="personagem.condicoes.length > 0">
+          <h4>Condições:</h4>
+          <div class="condicoes-list">
+            <span 
+              class="condicao" 
+              *ngFor="let condicao of personagem.condicoes"
+              [class.positiva]="condicao.efeito.isPositivo">
+              {{ condicao.efeito.nome }} ({{ condicao.duracaoAtual }})
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #loadingTemplate>
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Carregando personagens...</p>
+    </div>
+  </ng-template>
+</div>
